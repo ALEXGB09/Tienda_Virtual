@@ -30,4 +30,22 @@ public class PedidoService {
         }
         return pedido;
     }
+
+    public List<Pedido> listarPedidosPorCliente(String clienteId) throws Exception {
+        if (clienteId == null || clienteId.trim().isEmpty()) {
+            throw new ValidationException("El ID del cliente no puede estar vacío.");
+        }
+        return pedidoDAO.obtenerPorClienteId(clienteId.trim());
+    }
+
+    public Pedido buscarPedidoDeCliente(String clienteId, String pedidoId) throws Exception {
+        if (clienteId == null || clienteId.trim().isEmpty()) {
+            throw new ValidationException("El ID del cliente no puede estar vacío.");
+        }
+        Pedido pedido = buscarPorId(pedidoId);
+        if (!pedido.getCliente_id().equalsIgnoreCase(clienteId.trim())) {
+            throw new ResourceNotFoundException("No se encontró ningún pedido con el ID " + pedidoId + " para este cliente.");
+        }
+        return pedido;
+    }
 }

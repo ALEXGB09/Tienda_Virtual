@@ -16,6 +16,10 @@ public class ClienteController {
         this(new ClienteService(clienteDAO));
     }
 
+    public ClienteService getClienteService() {
+        return clienteService;
+    }
+
     public List<Cliente> listarClientes() throws Exception {
         return clienteService.listarClientes();
     }

@@ -44,7 +44,9 @@ CREATE TABLE CLIENTE (
     apellido VARCHAR(100) NOT NULL,
     email VARCHAR(150) UNIQUE NOT NULL,
     telefono VARCHAR(20),
-    fecha_registro VARCHAR(50)
+    fecha_registro VARCHAR(50),
+    password_hash VARCHAR(255) NULL,
+    rol VARCHAR(50) NOT NULL DEFAULT 'CLIENTE'
 );
 
 CREATE TABLE PEDIDO (

@@ -30,8 +30,8 @@ public class MemoryDAOFactory {
         stockDB.add(new Stock("STK003", "PROD003", 30, 3, "2026-09-25T10:00:00"));
         stockDB.add(new Stock("STK004", "PROD004", 15, 2, "2026-09-25T10:00:00"));
 
-        clientesDB.add(new Cliente("CLI001", "Alexis", "Giraldo", "alexis.giraldo@email.com", "+573001234567", "2026-01-15"));
-        clientesDB.add(new Cliente("CLI002", "Maria", "Lopez", "maria.lopez@email.com", "+573109876543", "2026-02-20"));
+        clientesDB.add(new Cliente("CLI001", "Alexis", "Giraldo", "alexis.giraldo@email.com", "+573001234567", "2026-01-15", security.PasswordUtil.hashPassword("Cliente123*"), "CLIENTE"));
+        clientesDB.add(new Cliente("CLI002", "Maria", "Lopez", "maria.lopez@email.com", "+573109876543", "2026-02-20", security.PasswordUtil.hashPassword("Cliente123*"), "CLIENTE"));
     }
 
     public static ProductoDAO getProductoDAO() {
@@ -172,6 +172,17 @@ public class MemoryDAOFactory {
 
             @Override
             public boolean insertar(Cliente c) { clientesDB.add(c); return true; }
+
+            @Override
+            public Cliente obtenerPorEmail(String email) {
+                if (email == null) return null;
+                for (Cliente c : clientesDB) {
+                    if (c.getEmail() != null && c.getEmail().trim().equalsIgnoreCase(email.trim())) {
+                        return c;
+                    }
+                }
+                return null;
+            }
         };
     }
 
@@ -201,6 +212,18 @@ public class MemoryDAOFactory {
                 return true;
             }
         }
+
+        @Override
+        public List<Pedido> obtenerPorClienteId(String clienteId) {
+            List<Pedido> res = new ArrayList<>();
+            if (clienteId == null) return res;
+            for (Pedido p : pedidosDB) {
+                if (p.getCliente_id() != null && p.getCliente_id().equalsIgnoreCase(clienteId.trim())) {
+                    res.add(p);
+                }
+            }
+            return res;
+        }
         };
     }
 
@@ -220,7 +243,7 @@ public class MemoryDAOFactory {
         stockDB.add(new Stock("STK003", "PROD003", 30, 3, "2026-09-25T10:00:00"));
         stockDB.add(new Stock("STK004", "PROD004", 15, 2, "2026-09-25T10:00:00"));
 
-        clientesDB.add(new Cliente("CLI001", "Alexis", "Giraldo", "alexis.giraldo@email.com", "+573001234567", "2026-01-15"));
-        clientesDB.add(new Cliente("CLI002", "Maria", "Lopez", "maria.lopez@email.com", "+573109876543", "2026-02-20"));
+        clientesDB.add(new Cliente("CLI001", "Alexis", "Giraldo", "alexis.giraldo@email.com", "+573001234567", "2026-01-15", security.PasswordUtil.hashPassword("Cliente123*"), "CLIENTE"));
+        clientesDB.add(new Cliente("CLI002", "Maria", "Lopez", "maria.lopez@email.com", "+573109876543", "2026-02-20", security.PasswordUtil.hashPassword("Cliente123*"), "CLIENTE"));
     }
 }

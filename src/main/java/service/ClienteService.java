@@ -17,6 +17,10 @@ public class ClienteService {
         this.clienteDAO = clienteDAO;
     }
 
+    public ClienteDAO getClienteDAO() {
+        return clienteDAO;
+    }
+
     public List<Cliente> listarClientes() throws Exception {
         return clienteDAO.obtenerTodos();
     }

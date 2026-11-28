@@ -27,6 +27,12 @@ public class ClienteJpa {
     @Column(name = "fecha_registro", length = 50)
     private String fechaRegistro;
 
+    @Column(name = "password_hash", length = 255)
+    private String passwordHash;
+
+    @Column(length = 50)
+    private String rol = "CLIENTE";
+
     @OneToMany(mappedBy = "cliente")
     private List<PedidoJpa> pedidos = new ArrayList<>();
 
@@ -49,6 +55,12 @@ public class ClienteJpa {
 
     public String getFechaRegistro() { return fechaRegistro; }
     public void setFechaRegistro(String fecha) { this.fechaRegistro = fecha; }
+
+    public String getPasswordHash() { return passwordHash; }
+    public void setPasswordHash(String passwordHash) { this.passwordHash = passwordHash; }
+
+    public String getRol() { return rol; }
+    public void setRol(String rol) { this.rol = rol; }
 
     public List<PedidoJpa> getPedidos() { return pedidos; }
 }

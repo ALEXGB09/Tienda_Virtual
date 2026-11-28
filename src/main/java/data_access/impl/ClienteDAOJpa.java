@@ -72,6 +72,24 @@ public class ClienteDAOJpa implements ClienteDAO {
         }
     }
 
+    @Override
+    public Cliente obtenerPorEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return null;
+        }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            List<ClienteJpa> clientes = em.createQuery(
+                    "SELECT c FROM ClienteJpa c WHERE LOWER(c.email) = LOWER(:email)", ClienteJpa.class
+            ).setParameter("email", email.trim())
+             .getResultList();
+
+            return clientes.isEmpty() ? null : convertirAModelo(clientes.get(0));
+        } finally {
+            em.close();
+        }
+    }
+
     private Cliente convertirAModelo(ClienteJpa entidad) {
         return new Cliente(
                 entidad.getClienteId(),
@@ -79,7 +97,9 @@ public class ClienteDAOJpa implements ClienteDAO {
                 entidad.getApellido(),
                 entidad.getEmail(),
                 entidad.getTelefono(),
-                entidad.getFechaRegistro()
+                entidad.getFechaRegistro(),
+                entidad.getPasswordHash(),
+                entidad.getRol() != null ? entidad.getRol() : "CLIENTE"
         );
     }
 
@@ -92,6 +112,8 @@ public class ClienteDAOJpa implements ClienteDAO {
         entidad.setEmail(modelo.getEmail());
         entidad.setTelefono(modelo.getTelefono());
         entidad.setFechaRegistro(modelo.getFecha_registro());
+        entidad.setPasswordHash(modelo.getPassword_hash());
+        entidad.setRol(modelo.getRol() != null ? modelo.getRol() : "CLIENTE");
 
         return entidad;
     }

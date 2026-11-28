@@ -61,6 +61,30 @@ public class PedidoDAOJpa implements PedidoDAO {
     }
 
     @Override
+    public List<Pedido> obtenerPorClienteId(String clienteId) {
+        if (clienteId == null || clienteId.trim().isEmpty()) {
+            return List.of();
+        }
+        EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
+        try {
+            List<PedidoJpa> pedidos = em.createQuery(
+                    "SELECT DISTINCT p FROM PedidoJpa p "
+                    + "LEFT JOIN FETCH p.detalles "
+                    + "WHERE p.cliente.clienteId = :clienteId "
+                    + "ORDER BY p.fechaPedido DESC",
+                    PedidoJpa.class
+            ).setParameter("clienteId", clienteId.trim())
+             .getResultList();
+
+            return pedidos.stream()
+                    .map(this::convertirAModelo)
+                    .collect(Collectors.toList());
+        } finally {
+            em.close();
+        }
+    }
+
+    @Override
     public boolean insertarPedidoConDetalles(Pedido pedido) {
         EntityManager em = JPAUtil.getEntityManagerFactory().createEntityManager();
         EntityTransaction tx = em.getTransaction();

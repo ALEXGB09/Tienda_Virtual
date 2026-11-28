@@ -117,3 +117,86 @@ Content-Type: application/json
   "producto_id": "PROD003",
   "cantidad": 1
 }
+
+
+### ==========================================
+### AUTENTICACIÓN DE CLIENTES (/api/auth)
+### ==========================================
+
+### Registro de nuevo cliente (con hash seguro PBKDF2)
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "nombre": "Daniela",
+  "apellido": "Morales",
+  "email": "daniela.morales@email.com",
+  "password": "Password123*",
+  "telefono": "+573007654321",
+  "direccion": "Calle 45 # 10-20, Bogota"
+}
+
+### Iniciar sesión de cliente
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "daniela.morales@email.com",
+  "password": "Password123*"
+}
+
+### Guardar token obtenido para las solicitudes autenticadas
+@token = {{login.response.body.token}}
+
+### Consultar perfil del cliente autenticado
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### Cerrar sesión (invalidar token)
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+
+
+### ==========================================
+### PORTAL DE CLIENTES (/api/cliente)
+### ==========================================
+
+### Consultar catálogo disponible para clientes (solo activos)
+GET {{baseUrl}}/cliente/productos
+
+### Consultar detalle de un producto específico
+GET {{baseUrl}}/cliente/productos?id=PROD001
+
+### Realizar pedido como cliente autenticado (array de productos)
+POST {{baseUrl}}/cliente/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "direccion_envio": "Av. El Dorado # 68-80, Bogota",
+  "detalles": [
+    { "producto_id": "PROD001", "cantidad": 1 },
+    { "producto_id": "PROD002", "cantidad": 2 }
+  ]
+}
+
+### Realizar pedido como cliente autenticado (formato simple)
+POST {{baseUrl}}/cliente/pedidos
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "direccion_envio": "Av. Santander # 45-12, Manizales",
+  "producto_id": "PROD003",
+  "cantidad": 1
+}
+
+### Consultar historial de pedidos del cliente autenticado
+GET {{baseUrl}}/cliente/pedidos
+Authorization: Bearer {{token}}
+
+### Consultar detalle de un pedido propio específico
+GET {{baseUrl}}/cliente/pedidos?id=PED_1729000000000
+Authorization: Bearer {{token}}
+
