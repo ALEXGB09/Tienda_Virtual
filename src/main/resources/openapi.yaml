@@ -23,6 +23,10 @@ tags:
     description: Consulta de pedidos generados en el sistema con el detalle de los productos adquiridos.
   - name: Ventas
     description: Registro transaccional de compras/ventas y consulta del historial de órdenes.
+  - name: Autenticación Clientes
+    description: Registro, inicio de sesión, consulta de perfil y cierre de sesión de clientes con seguridad basada en tokens Bearer.
+  - name: Portal Clientes
+    description: Acceso para clientes para consultar catálogo activo y gestionar sus propios pedidos de forma segura.
   - name: Documentación
     description: Endpoints para visualización de Swagger UI y descarga de la especificación OpenAPI.
 
@@ -501,6 +505,213 @@ paths:
               schema:
                 $ref: '#/components/schemas/ErrorResponse'
 
+  /api/auth/register:
+    post:
+      tags:
+        - Autenticación Clientes
+      summary: Registro de un nuevo cliente
+      description: Permite a un nuevo usuario registrarse en la tienda con su información personal y contraseña (encriptada de forma segura con PBKDF2). Genera automáticamente una sesión activa y retorna su token Bearer.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegistroClienteRequest'
+      responses:
+        '201':
+          description: Cliente registrado exitosamente con sesión iniciada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Datos inválidos o contraseña menor a 6 caracteres
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Correo electrónico o ID ya registrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/login:
+    post:
+      tags:
+        - Autenticación Clientes
+      summary: Inicio de sesión de cliente
+      description: Valida el correo y contraseña del cliente, generando un token de sesión Bearer válido por 24 horas.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Inicio de sesión exitoso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthResponse'
+        '400':
+          description: Faltan datos obligatorios de acceso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: Credenciales incorrectas
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/me:
+    get:
+      tags:
+        - Autenticación Clientes
+      summary: Consultar perfil del cliente autenticado
+      description: Retorna los datos personales del cliente correspondiente al token Bearer provisto en la cabecera Authorization.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Perfil del cliente autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClientePerfil'
+        '401':
+          description: Token no provisto, inválido o expirado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /api/auth/logout:
+    post:
+      tags:
+        - Autenticación Clientes
+      summary: Cerrar sesión
+      description: Invalida el token Bearer activo en el sistema.
+      security:
+        - BearerAuth: []
+      responses:
+        '200':
+          description: Cierre de sesión exitoso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MensajeResponse'
+
+  /api/cliente/productos:
+    get:
+      tags:
+        - Portal Clientes
+      summary: Catálogo de productos disponibles para clientes
+      description: Lista únicamente los productos que se encuentran activos para compra en la tienda.
+      parameters:
+        - name: id
+          in: query
+          required: false
+          description: ID del producto a consultar
+          schema:
+            type: string
+            example: PROD001
+      responses:
+        '200':
+          description: Catálogo activo o producto consultado
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/Producto'
+                  - $ref: '#/components/schemas/Producto'
+
+  /api/cliente/pedidos:
+    get:
+      tags:
+        - Portal Clientes
+      summary: Consultar pedidos propios del cliente
+      description: Permite a un cliente autenticado listar todos sus pedidos o consultar uno específico por ID.
+      security:
+        - BearerAuth: []
+      parameters:
+        - name: id
+          in: query
+          required: false
+          description: ID del pedido propio a consultar
+          schema:
+            type: string
+            example: PED_1729000000000
+      responses:
+        '200':
+          description: Lista de pedidos propios o pedido consultado
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - type: array
+                    items:
+                      $ref: '#/components/schemas/Pedido'
+                  - $ref: '#/components/schemas/Pedido'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Pedido no encontrado o no pertenece al cliente autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+    post:
+      tags:
+        - Portal Clientes
+      summary: Realizar un nuevo pedido como cliente autenticado
+      description: Registra un pedido a nombre del cliente autenticado (asociando automáticamente su cliente_id por seguridad) y descuenta el inventario de manera transaccional.
+      security:
+        - BearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ClientePedidoRequest'
+      responses:
+        '201':
+          description: Pedido realizado exitosamente
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pedido'
+        '400':
+          description: Datos inválidos o cantidad no permitida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: No autenticado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          description: Stock insuficiente o producto inactivo
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
   /swagger:
     get:
       tags:
@@ -916,3 +1127,118 @@ components:
           type: string
           description: Mensaje informativo de confirmación de la operación
           example: Operación ejecutada exitosamente
+
+    RegistroClienteRequest:
+      type: object
+      required:
+        - nombre
+        - apellido
+        - email
+        - password
+      properties:
+        cliente_id:
+          type: string
+          description: Identificador único opcional (si no se envía, el backend lo genera automáticamente)
+          example: CLI_101
+        nombre:
+          type: string
+          example: Daniela
+        apellido:
+          type: string
+          example: Morales
+        email:
+          type: string
+          format: email
+          example: daniela.morales@email.com
+        password:
+          type: string
+          minLength: 6
+          example: Password123*
+        telefono:
+          type: string
+          example: '+573007654321'
+        direccion:
+          type: string
+          example: Calle 45 # 10-20, Bogota
+
+    LoginRequest:
+      type: object
+      required:
+        - email
+        - password
+      properties:
+        email:
+          type: string
+          format: email
+          example: daniela.morales@email.com
+        password:
+          type: string
+          example: Password123*
+
+    ClientePerfil:
+      type: object
+      properties:
+        cliente_id:
+          type: string
+          example: CLI_101
+        nombre:
+          type: string
+          example: Daniela
+        apellido:
+          type: string
+          example: Morales
+        email:
+          type: string
+          example: daniela.morales@email.com
+        telefono:
+          type: string
+          example: '+573007654321'
+        fecha_registro:
+          type: string
+          example: '2026-11-27'
+        rol:
+          type: string
+          example: CLIENTE
+
+    AuthResponse:
+      type: object
+      properties:
+        token:
+          type: string
+          example: ctk_9aF8c32...
+        token_tipo:
+          type: string
+          example: Bearer
+        expira_en_segundos:
+          type: integer
+          example: 86400
+        cliente:
+          $ref: '#/components/schemas/ClientePerfil'
+
+    ClientePedidoRequest:
+      type: object
+      properties:
+        direccion_envio:
+          type: string
+          description: Dirección a la cual se enviará el pedido
+          example: Av. Principal # 12-34
+        producto_id:
+          type: string
+          description: ID del producto si es un pedido de un solo producto
+          example: PROD001
+        cantidad:
+          type: integer
+          minimum: 1
+          example: 2
+        detalles:
+          type: array
+          description: Lista de productos si el pedido contiene múltiples ítems
+          items:
+            $ref: '#/components/schemas/DetalleVentaItem'
+
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Token
+      description: Ingrese el token Bearer retornado por /api/auth/login o /api/auth/register

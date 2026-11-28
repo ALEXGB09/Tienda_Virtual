@@ -29,6 +29,14 @@ public class VentaController {
         this(new VentaService(pedidoDAO, stockDAO, productoDAO, clienteDAO), new PedidoService(pedidoDAO));
     }
 
+    public VentaService getVentaService() {
+        return ventaService;
+    }
+
+    public PedidoService getPedidoService() {
+        return pedidoService;
+    }
+
     public List<Pedido> listarVentas() throws Exception {
         return ventaService.listarVentas();
     }

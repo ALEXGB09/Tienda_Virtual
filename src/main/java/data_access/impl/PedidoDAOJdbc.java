@@ -96,6 +96,52 @@ public class PedidoDAOJdbc implements PedidoDAO {
     }
 
     @Override
+    public List<Pedido> obtenerPorClienteId(String clienteId) throws Exception {
+        List<Pedido> lista = new ArrayList<>();
+        if (clienteId == null || clienteId.trim().isEmpty()) {
+            return lista;
+        }
+        String sqlPedido = "SELECT pedido_id, cliente_id, direccion_envio, fecha_pedido, monto_total, estado FROM PEDIDO WHERE cliente_id = ? ORDER BY fecha_pedido DESC";
+        String sqlDetalles = "SELECT detalle_id, pedido_id, producto_id, cantidad, precio_unitario FROM DETALLE_PEDIDO WHERE pedido_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmtP = conn.prepareStatement(sqlPedido)) {
+
+            stmtP.setString(1, clienteId.trim());
+            try (ResultSet rsP = stmtP.executeQuery()) {
+                while (rsP.next()) {
+                    Pedido p = new Pedido(
+                        rsP.getString("pedido_id"),
+                        rsP.getString("cliente_id"),
+                        rsP.getString("direccion_envio"),
+                        rsP.getString("fecha_pedido"),
+                        rsP.getDouble("monto_total"),
+                        rsP.getString("estado")
+                    );
+
+                    try (PreparedStatement stmtD = conn.prepareStatement(sqlDetalles)) {
+                        stmtD.setString(1, p.getPedido_id());
+                        try (ResultSet rsD = stmtD.executeQuery()) {
+                            while (rsD.next()) {
+                                DetallePedido d = new DetallePedido(
+                                    rsD.getString("detalle_id"),
+                                    rsD.getString("pedido_id"),
+                                    rsD.getString("producto_id"),
+                                    rsD.getInt("cantidad"),
+                                    rsD.getDouble("precio_unitario")
+                                );
+                                p.getDetalles().add(d);
+                            }
+                        }
+                    }
+                    lista.add(p);
+                }
+            }
+        }
+        return lista;
+    }
+
+    @Override
     public boolean insertarPedidoConDetalles(Pedido p) throws Exception {
         String sqlInsertPedido = "INSERT INTO PEDIDO (pedido_id, cliente_id, direccion_envio, fecha_pedido, monto_total, estado) VALUES (?, ?, ?, ?, ?, ?)";
         String sqlInsertDetalle = "INSERT INTO DETALLE_PEDIDO (detalle_id, pedido_id, producto_id, cantidad, precio_unitario) VALUES (?, ?, ?, ?, ?)";

@@ -10,4 +10,19 @@ public interface ClienteDAO {
     Cliente obtenerPorId(String id);
 
     boolean insertar(Cliente cliente);
+
+    default Cliente obtenerPorEmail(String email) {
+        if (email == null || email.trim().isEmpty()) {
+            return null;
+        }
+
+        for (Cliente cliente : obtenerTodos()) {
+            if (cliente.getEmail() != null
+                    && cliente.getEmail().trim().equalsIgnoreCase(email.trim())) {
+                return cliente;
+            }
+        }
+
+        return null;
+    }
 }

@@ -21,6 +21,10 @@ public class ProductoController {
         this(new ProductoService(productoDAO, stockDAO));
     }
 
+    public ProductoService getProductoService() {
+        return productoService;
+    }
+
     public List<Producto> listarProductos() throws Exception {
         return productoService.listarProductos();
     }

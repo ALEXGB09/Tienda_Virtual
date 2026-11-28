@@ -26,6 +26,12 @@ public class ProductoService {
         return productoDAO.obtenerTodos();
     }
 
+    public List<Producto> listarProductosActivos() throws Exception {
+        return productoDAO.obtenerTodos().stream()
+                .filter(Producto::isEstado_activo)
+                .toList();
+    }
+
     public Producto buscarPorId(String id) throws Exception {
         if (id == null || id.trim().isEmpty()) {
             throw new ValidationException("El ID del producto no puede estar vacío.");
