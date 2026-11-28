@@ -24,11 +24,20 @@ public class RestServer {
         this.port = port;
         this.server = HttpServer.create(new InetSocketAddress(port), 0);
 
-        this.server.createContext("/api/productos", new ProductoHandler(productoController));
-        this.server.createContext("/api/stock", new StockHandler(stockController));
-        this.server.createContext("/api/clientes", new ClienteHandler(clienteController));
-        this.server.createContext("/api/pedidos", new PedidoHandler(ventaController));
-        this.server.createContext("/api/ventas", new VentaHandler(ventaController));
+        this.server.createContext("/api/productos", new ProductoHandler(productoController))
+        .getFilters().add(new CorsFilter());
+
+        this.server.createContext("/api/stock", new StockHandler(stockController))
+        .getFilters().add(new CorsFilter());
+
+        this.server.createContext("/api/clientes", new ClienteHandler(clienteController))
+        .getFilters().add(new CorsFilter());
+
+        this.server.createContext("/api/pedidos", new PedidoHandler(ventaController))
+        .getFilters().add(new CorsFilter());
+
+        this.server.createContext("/api/ventas", new VentaHandler(ventaController))
+        .getFilters().add(new CorsFilter());
 
         SwaggerHandler swaggerHandler = new SwaggerHandler();
         this.server.createContext("/swagger", swaggerHandler);
